@@ -106,7 +106,7 @@ disqusShortname = "essencelearningwp"
   whatsapp = "919663178645"
 
   googleMapsApiKey = ""
-  googleMapsEmbed  = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.5939!2d77.627!3d12.934!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2sEssence%20Learning!5e0!3m2!1sen!2sin!4v1"
+  googleMapsEmbed  = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.5324443920354!2d77.6270553!3d12.9377446!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae15b488ceccd3%3A0xba1cf1f6b33e986d!2sBizzhub%20(Aspire)!5e0!3m2!1sen!2sin!4v1793103192922!5m2!1sen!2sin"
 
   copyright = "Copyright &copy; 2023&ndash;2024 Essence Learning. All rights reserved."
 
@@ -116,7 +116,7 @@ disqusShortname = "essencelearningwp"
   address_line2 = "80 Feet Road, Barleyz Junction"
   address_line3 = "Sony World Crossing, Koramangala"
   address_city  = "Bangalore 560034, India"
-  maps_url      = "https://goo.gl/maps/mUkDk4SqiVb7Wae28"
+  maps_url      = "https://maps.app.goo.gl/TMKZcRmci4E8oz9k6?g_st=ic"
 
   # Social
   facebook  = "https://www.facebook.com/EssenceLearningBangalore"
