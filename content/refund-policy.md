@@ -4,15 +4,13 @@ type        = "page"
 description = "How registration fees, refunds and cancellations work at Essence Learning."
 +++
 
-<!-- DRAFT: confirm the 12-month period before merging. -->
-
-*Last updated: December 06, 2026*
+*Last updated: December 01, 2026*
 
 **Registration fees.** Each event's registration fee follows one of the policies below. The policy for your event is shown on the registration form and the event poster, and it is recorded with your registration.
 
 | Policy | What it means |
 |---|---|
-| **Adjustable against course fee** (default) | The full registration fee is deducted from your course fee if you enrol in any Essence Learning course within **12 months** of the event. It is not refundable in cash if you do not enrol. |
+| **Adjustable against course fee** (default) | The full registration fee is deducted from your course fee if you enrol in any Essence Learning course within **6 months** of the event. It is not refundable in cash if you do not enrol. |
 | **Non-refundable** | The registration fee is not refunded or adjusted. |
 | **Refundable** | Cancel by email for a full refund until **the day before the event**, quoting your registration ID. No refunds on or after the event day. |
 

@@ -4,8 +4,6 @@ type        = "page"
 description = "What personal data Essence Learning collects, why, and how you can control it."
 +++
 
-<!-- DRAFT: replace every [bracketed] item before merging. -->
-
 *Last updated: December 01, 2026*
 
 This policy explains what personal data Essence Learning collects, why, and how you can control it, in line with India's Digital Personal Data Protection Act, 2023.

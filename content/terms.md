@@ -4,9 +4,7 @@ type        = "page"
 description = "Terms for using essencelearning.in and registering for Essence Learning events and programmes."
 +++
 
-<!-- DRAFT: replace every [bracketed] item before merging. -->
-
-*Last updated: December 06, 2026*
+*Last updated: December 01, 2026*
 
 These terms apply to anyone who uses essencelearning.in, registers for an Essence Learning event or programme, or pays a fee to us. "Essence Learning", "we" and "us" mean **Essence Learning**, BizzHub, 2nd Floor, 80 Feet Road, Barleyz Junction, Sony World Crossing, Koramangala, Bengaluru 560034.
 
