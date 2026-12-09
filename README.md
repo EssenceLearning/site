@@ -103,42 +103,7 @@ All site-wide settings are in `hugo.toml` under `[params]`:
 
 ## Event registration form (`/register/`)
 
-QR-code registration with a token payment for offline events.
-
-- Form: `https://essencelearning.in/register/?e=<event-id>` (optional `&src=<stall-or-poster-tag>`)
-- Printable QR poster: `https://essencelearning.in/register/poster/?e=<event-id>`. The QR always encodes the live
-  address (`public_form_url` in `data/registration.yaml`), even when the poster is opened from `hugo server`. Add
-  `&qr=here` to point the QR at the address the poster was opened from (to test on a phone); the poster then shows a
-  red "TEST POSTER – do not print" strip.
-- Policy pages linked from the form and footer: `/terms/`, `/privacy/`, `/refund-policy/`
-
-| File | Purpose |
-|---|---|
-| `themes/el-theme/layouts/page/register.html` | Form markup + scoped styles; builds `/register/options.json` |
-| `themes/el-theme/layouts/page/register-poster.html` | Standalone A4 poster with QR code |
-| `static/js/register.js` | Form logic: validation, payment-gateway checkout (Paytm JS Checkout, loaded on demand), retry, confirmation |
-| `data/registration.yaml` | Education levels, extra courses (course list = `data/courses.yaml` + these), live form address for the poster QR, payee name printed on the poster |
-| `hugo.toml` → `registration_endpoint` | URL of the Apps Script backend (`services/scripts/event-registration`) |
-
-Events (name, date, fee, fee policy, status Open / Upcoming / Closed) and each event's extra questions (father's name, height, relocation…) are
-managed in the "Essence Events" Google Sheet (Events + Questions tabs), not here. The page always asks name, date of birth,
-mobile, email, education, course and consent; `register.js` draws the event's other questions, and its optional
-description (light Markdown, HTML-escaped before formatting), from the backend's reply.
-The backend validates course/education choices against `/register/options.json`, so add courses in `data/` and deploy.
-
-Local demo without a backend (fake event, simulated payment):
-
-```bash
-hugo server --config hugo.toml,hugo.mock.toml
-# open http://localhost:1313/register/?e=demo     (Bangalore-style questions)
-#      http://localhost:1313/register/?e=demo-pb  (island event: "relocate to the mainland" question)
-#      http://localhost:1313/register/?e=upcoming-demo  ("Registrations open soon")
-#      http://localhost:1313/register/?e=demo-terms     (event-specific fee terms)
-```
-
-Test the QR on a phone (same Wi-Fi), against the real backend:
-
-```bash
-hugo server --bind 0.0.0.0 --baseURL http://<your-Mac-IP>:1313
-# open http://<your-Mac-IP>:1313/register/poster/?e=<event-id>&qr=here and scan it
-```
+QR-code event registration with a token payment. Pages: `themes/el-theme/layouts/page/register*.html`,
+`static/js/register.js`, `data/registration.yaml`; policy pages: `/terms/`, `/privacy/`, `/refund-policy/`.
+How it works, local testing and the backend are documented in the private **services** repo
+(`scripts/event-registration/README.md`).
