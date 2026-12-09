@@ -1,0 +1,234 @@
+{{ define "main" }}
+{{/*
+  Event registration form — /register/?e=<event-id>[&src=<tag>]
+  Backend: Google Apps Script web app (services/scripts/event-registration), URL in hugo.toml → params.registration_endpoint
+  Per-event name / date / fee / fee policy / open-closed come from the "Essence Events" Google Sheet via the backend.
+  Course + education options come from data/courses.yaml + data/registration.yaml and are also published as
+  /register/options.json, which the backend uses to validate submissions.
+*/}}
+{{- $reg := site.Data.registration -}}
+{{- $courses := slice -}}
+{{- range site.Data.courses }}{{ $courses = $courses | append .name }}{{ end -}}
+{{- range $reg.extra_courses }}{{ $courses = $courses | append . }}{{ end -}}
+{{- $opts := dict "courses" $courses "education" $reg.education -}}
+{{- $optsFile := resources.FromString "register/options.json" (jsonify $opts) -}}
+
+<!-- Header (same treatment as page-header.html, but filled with the event's details) -->
+<section class="relative pt-10 pb-20 md:pt-14 md:pb-24 overflow-hidden"
+         style="background: linear-gradient(135deg, #0f172a 0%, #1c1205 45%, #92400e 100%);">
+  <div class="absolute inset-0 opacity-10"
+       style="background-image: radial-gradient(circle, #fde68a 1px, transparent 1px); background-size: 28px 28px;"></div>
+  <div class="relative max-w-xl mx-auto px-4 sm:px-6">
+    <span class="inline-flex items-center gap-2 text-xs font-medium text-white/90 px-3 py-1 rounded-full bg-white/10 border border-white/20">
+      <span class="w-2 h-2 rounded-full bg-el-amber-500"></span> Student Registration
+    </span>
+    <h1 id="evName" class="font-heading text-3xl md:text-4xl font-extrabold text-white mt-4 mb-2 drop-shadow">Event Registration</h1>
+    <p id="evMeta" class="text-sky-100/70 text-base">&nbsp;</p>
+  </div>
+</section>
+
+<div class="elreg max-w-xl mx-auto px-3 sm:px-6 -mt-12 pb-16 relative"
+     id="elreg"
+     data-api="{{ site.Params.registration_endpoint }}"
+     data-mock="{{ site.Params.registration_mock | default false }}"
+     data-org="{{ site.Title }}">
+
+  <style>
+    /* Form-specific styles, scoped to .elreg. Colours/fonts match the theme (el-navy-900, el-amber-500/600). */
+    .elreg{--brand:#0f172a;--accent:#f59e0b;--accent-dark:#d97706;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--err:#dc2626;--ok:#059669}
+    .elreg .card{background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:0 2px 12px 0 rgba(15,23,42,.08);padding:22px 18px;margin-bottom:14px}
+    .elreg .card h2{font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;font-size:17px;font-weight:700;color:var(--brand);margin:0 0 16px;display:flex;align-items:center;gap:10px}
+    .elreg .card h2 .n{width:26px;height:26px;border-radius:8px;background:#fef3c7;color:var(--accent-dark);font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+    .elreg .field{margin-bottom:16px}
+    .elreg label.lbl{display:block;font-weight:500;font-size:14.5px;margin-bottom:6px;color:var(--ink)}
+    .elreg .req{color:var(--accent-dark)}
+    .elreg .hint{font-size:13px;color:var(--muted);margin-top:4px}
+    .elreg input[type=text],.elreg input[type=tel],.elreg input[type=email],.elreg input[type=date],.elreg select,.elreg textarea{
+      width:100%;font:inherit;font-size:16px;padding:12px 13px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:var(--ink);
+      appearance:none;-webkit-appearance:none;transition:border-color .15s,box-shadow .15s}
+    .elreg select{background-image:linear-gradient(45deg,transparent 50%,#6b7280 50%),linear-gradient(135deg,#6b7280 50%,transparent 50%);
+      background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+    .elreg textarea{min-height:84px;resize:vertical}
+    .elreg input:focus,.elreg select:focus,.elreg textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.22)}
+    .elreg .row{display:flex;gap:10px}.elreg .row>*{flex:1}
+    .elreg .prefix{display:flex;align-items:stretch}
+    .elreg .prefix span{display:flex;align-items:center;padding:0 12px;border:1px solid #d1d5db;border-right:0;border-radius:10px 0 0 10px;background:#f3f4f6;color:var(--muted);font-size:15px}
+    .elreg .prefix input{border-radius:0 10px 10px 0}
+    .elreg .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .elreg .chips label{flex:1;min-width:90px;position:relative}
+    .elreg .chips input{position:absolute;opacity:0;pointer-events:none}
+    .elreg .chips span{display:block;text-align:center;padding:11px 10px;border:1px solid #d1d5db;border-radius:10px;font-weight:500;font-size:15px;cursor:pointer;user-select:none;transition:all .15s}
+    .elreg .chips input:checked+span{border-color:var(--brand);background:var(--brand);color:#fff}
+    .elreg .chips input:focus-visible+span{box-shadow:0 0 0 3px rgba(245,158,11,.3)}
+    .elreg .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#374151}
+    .elreg .check input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--accent-dark)}
+    .elreg .check a{color:var(--accent-dark);font-weight:500;text-decoration:underline}
+    .elreg .invalid input,.elreg .invalid select,.elreg .invalid textarea,.elreg .invalid .chips span,.elreg .invalid .prefix span{border-color:var(--err)}
+    .elreg .err{display:none;color:var(--err);font-size:13px;margin-top:5px}
+    .elreg .invalid .err{display:block}
+    .elreg .btn{display:block;width:100%;border:0;border-radius:12px;padding:15px 28px;font:inherit;font-size:16.5px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:background .15s}
+    .elreg .btn:hover{background:var(--accent-dark)} .elreg .btn:disabled{opacity:.6;cursor:progress}
+    .elreg .btn.secondary{background:#fff;color:var(--brand);border:1px solid #d1d5db}
+    .elreg .btn.secondary:hover{background:#f3f4f6}
+    .elreg .policy{display:flex;gap:10px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#78350f;margin:0 0 14px}
+    .elreg .policy b{display:block;color:#92400e;font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif}
+    .elreg .policy .ico{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+    .elreg .fee-note{text-align:center;font-size:13px;color:var(--muted);margin:10px 0 0}
+    .elreg .fee-note a{color:var(--accent-dark);text-decoration:underline}
+    .elreg .banner{border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:14px;display:none}
+    .elreg .banner.show{display:block}
+    .elreg .banner.error{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+    .elreg .center{text-align:center}
+    .elreg .tick{width:64px;height:64px;border-radius:50%;background:#ecfdf5;color:var(--ok);display:flex;align-items:center;justify-content:center;margin:6px auto 10px;font-size:28px}
+    .elreg .warn-ico{background:#fef3c7;color:var(--accent-dark)}
+    .elreg .ttl{font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;font-weight:800;font-size:21px;color:var(--brand);margin:4px 0 6px}
+    .elreg .regid{font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;font-size:28px;font-weight:800;letter-spacing:1px;color:var(--brand);margin:4px 0;font-variant-numeric:tabular-nums}
+    .elreg dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;text-align:left;margin:16px 0 0;padding:14px;background:#f9fafb;border:1px solid var(--line);border-radius:12px}
+    .elreg dl.kv dt{color:var(--muted)} .elreg dl.kv dd{margin:0;font-weight:600;word-break:break-word}
+    .elreg .spinner{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:elspin .8s linear infinite;margin:20px auto}
+    @keyframes elspin{to{transform:rotate(360deg)}}
+    .elreg [hidden]{display:none!important}
+    /* Event description (light Markdown, rendered safely by register.js) */
+    .elreg .desc{font-size:15px;color:#374151;line-height:1.6;position:relative}
+    .elreg .desc p{margin:0 0 8px}.elreg .desc p:last-child{margin-bottom:0}
+    .elreg .desc ul{list-style:disc;padding-left:20px;margin:0 0 8px}
+    .elreg .desc li{margin:2px 0}
+    .elreg .desc strong{color:var(--brand);font-weight:600}
+    .elreg .desc a{color:var(--accent-dark);text-decoration:underline;word-break:break-word}
+    .elreg .desc.clamped{max-height:9.6em;overflow:hidden}
+    .elreg .desc.clamped:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.4em;background:linear-gradient(rgba(255,255,255,0),#fff)}
+    .elreg .more{border:0;background:none;padding:6px 0 0;font:inherit;font-size:14px;font-weight:600;color:var(--accent-dark);cursor:pointer}
+    .elreg-sheet-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+    .elreg-sheet{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:22px 18px 28px}
+  </style>
+
+  <!-- Event description (from the Description column of the Events tab) -->
+  <section class="card" id="evDesc" hidden>
+    <div class="desc" id="evDescBody"></div>
+    <button type="button" class="more" id="evDescMore" hidden>Read more</button>
+  </section>
+
+  <!-- Loading -->
+  <section class="card center" id="vLoading"><div class="spinner"></div><div class="hint">Loading registration form…</div></section>
+
+  <!-- Closed / not found -->
+  <section class="card center" id="vClosed" hidden>
+    <div class="tick warn-ico"><i class="fas fa-exclamation"></i></div>
+    <div class="ttl" id="closedTitle">Registrations are closed</div>
+    <p class="hint" id="closedMsg">Please contact us for details.</p>
+    <p class="hint" style="margin-top:12px"><a href="{{ "contact/" | relURL }}" style="color:#d97706;text-decoration:underline">Contact Essence Learning</a></p>
+  </section>
+
+  <!-- Form -->
+  <form id="vForm" novalidate hidden>
+    <div class="banner error" id="formError"></div>
+    <!-- Spam trap: hidden from people (and screen readers); bots that fill it are silently ignored by the backend -->
+    <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
+      <label for="website">Website</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <section class="card">
+      <h2><span class="n">1</span>Your details</h2>
+      <div class="field" data-f="name">
+        <label class="lbl" for="name">Full name <span class="req">*</span></label>
+        <input type="text" id="name" name="name" autocomplete="name" maxlength="80">
+        <div class="err">Please enter your full name.</div>
+      </div>
+      <div class="field" data-f="dob">
+        <label class="lbl" for="dob">Date of birth <span class="req">*</span></label>
+        <input type="date" id="dob" name="dob">
+        <div class="err">Please enter a valid date of birth.</div>
+      </div>
+      <div class="field" data-f="mobile">
+        <label class="lbl" for="mobile">Mobile number <span class="req">*</span></label>
+        <div class="prefix"><span>+91</span><input type="tel" id="mobile" name="mobile" inputmode="numeric" autocomplete="tel-national"></div>
+        <div class="err">Enter a valid 10-digit mobile number.</div>
+      </div>
+      <div class="field" data-f="email">
+        <label class="lbl" for="email">Email ID <span class="req">*</span></label>
+        <input type="email" id="email" name="email" autocomplete="email" maxlength="100">
+        <div class="err">Please enter a valid email address.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>Education &amp; interest</h2>
+      <div class="field" data-f="education">
+        <label class="lbl" for="education">Highest education <span class="req">*</span></label>
+        <select id="education" name="education">
+          <option value="">Select</option>
+          {{- range $reg.education }}<option>{{ . }}</option>{{ end }}
+        </select>
+        <div class="err">Please select your highest education.</div>
+      </div>
+      <div class="field" data-f="course">
+        <label class="lbl" for="course">Course interested in <span class="req">*</span></label>
+        <select id="course" name="course">
+          <option value="">Select a course</option>
+          {{- range $courses }}<option>{{ . }}</option>{{ end }}
+        </select>
+        <div class="hint"><a href="{{ "courses/" | relURL }}" target="_blank" rel="noopener" style="color:#d97706;text-decoration:underline">See course details</a></div>
+        <div class="err">Please select a course.</div>
+      </div>
+    </section>
+
+    <!-- This event's own questions (from the Questions tab of the Essence Events sheet), drawn by register.js -->
+    <section class="card" id="qCard" hidden>
+      <h2><span class="n">3</span>A few more details</h2>
+      <div id="qFields"></div>
+    </section>
+
+    <section class="card">
+      <div class="field" data-f="consent">
+        <label class="check"><input type="checkbox" id="consent" name="consent">
+          <span>I confirm these details are correct and agree to {{ site.Title }} using them to contact me about courses, training and placement.
+          <span id="feeAccept" hidden>I accept the fee policy shown below. </span>See
+          <a href="{{ "terms/" | relURL }}" target="_blank" rel="noopener">Terms</a>,
+          <a href="{{ "privacy/" | relURL }}" target="_blank" rel="noopener">Privacy</a> and
+          <a href="{{ "refund-policy/" | relURL }}" target="_blank" rel="noopener">Refund policy</a>.</span></label>
+        <div class="err">Please tick to continue.</div>
+      </div>
+      <div class="field" data-f="guardian" id="guardianWrap" hidden>
+        <label class="check"><input type="checkbox" id="guardian" name="guardian">
+          <span>As the applicant is under 18, my parent/guardian has seen and agreed to this registration.</span></label>
+        <div class="err">Parent/guardian consent is required for applicants under 18.</div>
+      </div>
+      <div class="policy" id="policyBox" hidden><span class="ico">₹</span><div><b id="policyTitle"></b><span id="policyText"></span></div></div>
+      <button class="btn" type="submit" id="submitBtn">Submit</button>
+      <p class="fee-note" id="feeNote"></p>
+    </section>
+  </form>
+
+  <!-- Payment pending / retry -->
+  <section class="card center" id="vPending" hidden>
+    <div class="tick warn-ico">₹</div>
+    <div class="ttl">Payment not completed</div>
+    <p class="hint">Your details are saved (ID <b id="pendingId"></b>). Complete the payment to confirm your registration.</p>
+    <div class="banner error" id="payError"></div>
+    <button class="btn" id="retryBtn" type="button">Pay now</button>
+    <p class="fee-note"><a href="#" id="editLink">Edit my details</a></p>
+  </section>
+
+  <!-- Working -->
+  <section class="card center" id="vWorking" hidden><div class="spinner"></div><div class="hint" id="workingMsg">Please wait…</div></section>
+
+  <!-- Success -->
+  <section class="card center" id="vDone" hidden>
+    <div class="tick"><i class="fas fa-check"></i></div>
+    <div class="ttl" id="doneTitle">You're registered!</div>
+    <div class="hint">Your registration ID</div>
+    <div class="regid" id="doneId"></div>
+    <p class="hint" id="doneMsg">Please take a screenshot of this screen. Our team will contact you shortly.</p>
+    <dl class="kv" id="doneKv"></dl>
+    <p style="margin-top:18px"><button class="btn secondary" type="button" id="newBtn">Register another student</button></p>
+  </section>
+
+  <p class="hint center" style="margin-top:8px" data-options="{{ $optsFile.RelPermalink }}">
+    Need help? Call <a href="tel:{{ site.Params.phone1 | replaceRE "[^0-9+]" "" }}" style="color:#d97706">{{ site.Params.phone1 }}</a>
+    or WhatsApp us.
+  </p>
+</div>
+
+<!-- The payment gateway's checkout script (Paytm) is loaded by register.js when needed. -->
+<script src="{{ "js/register.js" | relURL }}" defer></script>
+{{ end }}

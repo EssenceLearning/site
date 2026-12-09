@@ -134,6 +134,11 @@
   <div class="border-t border-el-navy-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-600">
       <span>{{ .Site.Params.copyright | safeHTML }}</span>
+      <span class="flex items-center gap-4">
+        <a href="{{ "terms/" | relURL }}" class="hover:text-el-amber-400 transition-colors">Terms</a>
+        <a href="{{ "privacy/" | relURL }}" class="hover:text-el-amber-400 transition-colors">Privacy</a>
+        <a href="{{ "refund-policy/" | relURL }}" class="hover:text-el-amber-400 transition-colors">Refund Policy</a>
+      </span>
       <span>Designed with ❤ for aviation &amp; hospitality</span>
     </div>
   </div>

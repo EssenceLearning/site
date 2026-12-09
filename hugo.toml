@@ -101,6 +101,12 @@ disqusShortname = "essencelearningwp"
   # Contact form → Google Sheets Apps Script endpoint
   # TODO: paste your deployed Apps Script /exec URL here after deployment
   forms_endpoint = "https://script.google.com/macros/s/AKfycbxUl5x49sRCVBtqnFWFIWVUWZ_ALXZ277fAVuHh3LJtw5PSFHLsVNAV59qrvLp5HP46oA/exec"
+
+  # Event registration form (/register/?e=<event-id>) → Apps Script web app in services/scripts/event-registration
+  # TODO: paste the deployed /exec URL here. Course/education options: data/courses.yaml + data/registration.yaml
+  registration_endpoint = "https://script.google.com/macros/s/AKfycbx0-vuUwVROicKPimbkB7zSM1QzQbQzt0xILx0fq0nUBDuINU07dLYAlhGUXZTX1cGu/exec"
+  # true = demo mode with fake data and a simulated payment (local testing only; never true on main)
+  registration_mock = false
   phone1 = "+91 96631 78645"
   phone2 = "+91 95911 99436"
   whatsapp = "919663178645"

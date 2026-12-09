@@ -1,0 +1,27 @@
+# Options for the event registration form (/register/).
+# (Other questions - father's name, height, relocation... - are chosen per event in the
+#  Questions tab of the "Essence Events" Google Sheet, not here.)
+#
+# The course dropdown = every course in data/courses.yaml (in that order)
+# followed by the extra courses below. Edit here and the form AND the backend
+# (which validates against /register/options.json) pick it up on the next deploy.
+
+extra_courses:
+  - Introductory Pilot Course
+
+education:
+  - 10th / SSLC
+  - 12th / PUC
+  - Diploma
+  - Graduate
+  - Post Graduate
+  - Other
+
+# Address the printed QR poster points to. The poster always uses this, even when opened from a
+# laptop running `hugo server`, so a poster printed from anywhere works. (Add &qr=here to the poster
+# address to point the QR at your own computer for testing; it then shows a red TEST strip.)
+public_form_url: https://essencelearning.in/register/
+
+# Payee name printed on the poster ("Pay only if your UPI app shows ... as the payee").
+# Once Paytm is live, make a ₹1 test payment by UPI and copy the exact name your UPI app shows.
+payee_name: Essence Learning

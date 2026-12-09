@@ -1,0 +1,4 @@
+# Local demo only: hugo server --config hugo.toml,hugo.mock.toml
+# Shows the /register/ form with fake event data and a simulated payment (no backend needed).
+[params]
+  registration_mock = true
